@@ -114,11 +114,10 @@ def compute_excluded_preferences(
 
 def resolve_dates(preferences: List[UserPreference]):
     
-    starts = [p.start_date for p in preferences if p.startdate]
-    ends = [p.end_date for p in preferences if p.enddate]
+    starts = [p.startdate for p in preferences if p.startdate]
+    ends = [p.enddate for p in preferences if p.enddate]
 
-    if not starts or not ends:
-        return date.today(), date.today() + timedelta(days=1), 2
+
 
     final_start = max(starts)
     final_end = min(ends)

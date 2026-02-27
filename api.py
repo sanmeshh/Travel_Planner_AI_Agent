@@ -10,16 +10,19 @@ from agents.explanation_agent import generate_explanation
 from graph.state import TripState
 from graph.workflow import app as agent
 
+from agents.itinerary_agent import plan_itinerary
 
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  #React app to connect
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 #id and tripstate object
 sessions: dict[str, TripState] = {}
@@ -35,9 +38,8 @@ def get_session(session_id: str) -> TripState:
 
 @app.post("/submit_preferences")
 def submit_preferences(session_id: str, user_id: str, data: PreferenceInput):
+    
     state = get_session(session_id)
-
-
     
     if state.expected_users is not None and user_id not in state.users:
         return {
@@ -93,6 +95,7 @@ def lock_group(session_id: str):
 #Mark Ready and Resolve
 @app.post("/ready")
 def mark_ready(session_id: str, user_id: str):
+    
     if session_id not in sessions:
         return {"status": "error", "message": "Session not found"}
 
@@ -121,6 +124,7 @@ def mark_ready(session_id: str, user_id: str):
         and set(state.ready_users) == set(state.users)
         and state.resolved is None
     ):
+        
         # Langgraph resolution
         raw = agent.invoke(state.model_dump())
         state = TripState(**raw)
@@ -138,10 +142,13 @@ def mark_ready(session_id: str, user_id: str):
             ),
         )
 
+      
+
         return {
             "status": "final",
             "result": final_decision,
             "explanation": explanation,
+            'itinerary':state.itinerary
         }
 
     return {

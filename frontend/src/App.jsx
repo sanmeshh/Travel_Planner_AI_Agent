@@ -39,13 +39,14 @@ export default function App() {
   preferred_location: "",
   activities: "",
   trip_type: "", 
-  start_date: "",
-  end_date:""          
+  startdate: "",
+  enddate:""          
 });
 
   const [status, setStatus] = useState("");
   const [finalDecision, setFinalDecision] = useState(null);
   const [explanation, setExplanation] = useState(null);
+  const [itinerary, setItinerary] = useState(null); 
 
   const update = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -67,8 +68,8 @@ export default function App() {
         activities: form.activities.split(",").map((a) => a.trim()).filter(Boolean),
         trip_type: form.trip_type || null,
     
-        start_date: form.start_date || null,
-        end_date: form.end_date || null,
+        startdate: form.startdate || null,
+        enddate: form.enddate || null,
       },
       { params: { session_id: sessionId, user_id: userId } }
     );
@@ -112,6 +113,9 @@ export default function App() {
     if (res.data.status === "final") {
       setFinalDecision(res.data.result);
       setExplanation(res.data.explanation);
+      console.log("Backend Response:", res.data);
+
+      setItinerary(res.data.itinerary);
       setStatus("Final decision ready!");
     } else {
       setStatus("Waiting for other users");
@@ -201,8 +205,8 @@ export default function App() {
               <input
                 type="date"
                 style={inputStyle}
-                name="start_date"
-                value={form.start_date}
+                name="startdate"
+                value={form.startdate}
                 onChange={update}
               />
             </div>
@@ -211,8 +215,8 @@ export default function App() {
               <input
                 type="date"
                 style={inputStyle}
-                name="end_date"
-                value={form.end_date}
+                name="enddate"
+                value={form.enddate}
                 onChange={update}
               />
             </div>
@@ -315,6 +319,61 @@ export default function App() {
             <p>{explanation.activities.summary}</p>
           </div>
         )}
+        {/* Ensure this variable 'itinerary' matches your useState name */}
+{itinerary && (
+  <div style={{ ...cardStyle, border: "2px solid #7c3aed", marginTop: "20px" }}>
+    <h3 style={{ color: "#7c3aed", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
+      🗺️ Your Itinerary
+    </h3>
+    {itinerary.map((day, idx) => (
+      <div key={idx} style={{ marginBottom: "25px" }}>
+        <h4 style={{ color: "#4c1d95", marginBottom: "10px" }}>
+          Day {day.day_number}: {day.theme}
+        </h4>
+        
+        {/* Mapping through activities inside each day */}
+        {day.activities.map((act, i) => (
+          <div key={i} style={{ 
+            padding: "12px", 
+            background: "#f8fafc", 
+            margin: "8px 0", 
+            borderRadius: "8px",
+            borderLeft: "4px solid #7c3aed" 
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div style={{ flex: 1 }}>
+                <strong style={{ color: "#64748b", fontSize: "0.85rem" }}>{act.time}</strong>
+                <p style={{ margin: "4px 0 0 0", fontSize: "14px", color: "#1e293b" }}>{act.desc}</p>
+              </div>
+              
+              {/* Only render the link if it exists */}
+              {act.link && (
+                <a 
+                  href={act.link} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  style={{ 
+                    marginLeft: "15px",
+                    padding: "4px 8px",
+                    backgroundColor: "#ede9fe",
+                    color: "#7c3aed",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    textDecoration: "none",
+                    fontWeight: "600",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                   View / Book
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+)}
       </div>
     </div>
   );

@@ -1,11 +1,12 @@
-from llm_wrapper import llm
+from agents.llm_wrapper import llm
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.messages import HumanMessage
 import json
 
 search_tool=TavilySearchResults(k=3)
-def plan_itinerary(state:dict):
-    resolved=state.get('resolved')
+def plan_itinerary(state):
+    state_dict = state.model_dump()
+    resolved = state_dict.get('resolved')
 
     query=f"top-rated venues and booking links for {resolved['activities']} in {resolved['final_location']} for a {resolved['trip_type']}"
     search_results=search_tool.invoke(query)
@@ -29,6 +30,7 @@ def plan_itinerary(state:dict):
               {
                 "time": "10:00 AM",
                 "desc": "Detailed description of the activity including specific venue name",
+                
                 "link": "https://specific-link-to-venue.com"
               }
             ]
@@ -36,6 +38,7 @@ def plan_itinerary(state:dict):
         ]
       }
       Note: Ensure you use 'day_number' as the key, not 'day'.
+      Strict Token Termination: "Ensure every JSON string is closed correctly. Do not merge day titles into activity links."
       """
     
     user_prompt = f"""
