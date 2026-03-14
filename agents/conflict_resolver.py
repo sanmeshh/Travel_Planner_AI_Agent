@@ -8,9 +8,8 @@ from schemas.group_preferences import ResolvedGroupPreference
 from datetime import date,timedelta
 
 
-# -----------------------------
-# Budget Resolution (Intersection)
-# -----------------------------
+# Budget Resolution 
+
 def resolve_budget(preferences: List[UserPreference]) -> BudgetRange:
     mins, maxs = [], []
 
@@ -34,9 +33,9 @@ def resolve_budget(preferences: List[UserPreference]) -> BudgetRange:
     return BudgetRange(min_budget=final_min, max_budget=final_max)
 
 
-# -----------------------------
-# Location Resolution (Voting + deterministic tie-break)
-# -----------------------------
+
+#Location Resolution 
+
 def resolve_location(preferences: List[UserPreference]) :
     locations = [p.preferred_location.lower() for p in preferences if p.preferred_location]
     
@@ -95,9 +94,8 @@ def resolve_activities(preferences: List[UserPreference],) -> Tuple[List[str], D
     return winners, dict(counter)
 
 
-# -----------------------------
-# Excluded Preferences (Structured)
-# -----------------------------
+# Excluded Preferences
+
 def compute_excluded_preferences(
     preferences: List[UserPreference],
     final_activities: List[str],
