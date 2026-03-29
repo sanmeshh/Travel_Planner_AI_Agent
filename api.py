@@ -164,3 +164,4 @@ def mark_ready(session_id: str, user_id: str):
 @app.get("/sessions")
 def debug_sessions():
     return sessions
+
