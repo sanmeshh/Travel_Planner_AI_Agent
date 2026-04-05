@@ -101,6 +101,14 @@ def mark_ready(session_id: str, user_id: str):
 
     state = sessions[session_id]
 
+    if state.resolved is not None:
+        return {
+            "status": "final",
+            "result": state.resolved,
+            "explanation": getattr(state, 'explanation', None),
+            "itinerary": state.itinerary
+        }
+ 
     if user_id not in state.users:
         return {
             "status": "error",

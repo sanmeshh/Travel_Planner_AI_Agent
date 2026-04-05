@@ -27,8 +27,11 @@ def should_retry(state: TripState):
     
     #check for duplicate links 
     all_links = [act.get('link') for day in state.itinerary for act in day['activities'] if act.get('link')]
-    if len(all_links) != len(set(all_links)) and len(all_links) > 0:
-        print("DUPLICATE LINKS DETECTED DOST")
+    count=0
+    if len(all_links) != len(set(all_links)) and len(all_links) > 0 and count<3:
+        
+        print("DUPLICATE LINKS DETECTED DOST",count)
+        count+=1
         return "plan_itinerary"
     
     print('Itinerary generated successfully')

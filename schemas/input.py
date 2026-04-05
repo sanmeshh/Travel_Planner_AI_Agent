@@ -8,7 +8,8 @@ class PreferenceInput(BaseModel):
     preferred_location: Optional[str] = None
     trip_type: Optional[str] = None
     activities: List[str] = []   
-    startdate: Optional[date] = None
-    enddate:Optional[date]=None
+    # Change these temporarily to str to see if the save works
+    startdate: Optional[str] = None
+    enddate: Optional[str] = None
 
     
