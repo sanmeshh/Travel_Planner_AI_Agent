@@ -1,4 +1,4 @@
-# AI Trip Planner
+# Group Travel Planner
 
 An intelligent group trip planning application that uses AI-powered conflict resolution to create collaborative itineraries. This project combines multiple user preferences into a unified trip plan using LangGraph, Groq LLM, and FastAPI.
 
