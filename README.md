@@ -248,22 +248,5 @@ docker run -p 8000:8000 -e GROQ_API_KEY=your_api_key ai-trip-planner
 3. Update the workflow in `graph/workflow.py`
 4. Add API endpoints in `api.py`
 
-## 📝 License
 
-This project is open source and available under the MIT License.
 
-## 👤 Author
-
-**Sanmesh** - [GitHub Profile](https://github.com/sanmeshh)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📞 Support
-
-For issues, questions, or suggestions, please open an issue on the GitHub repository.
-
----
-
-**Happy Trip Planning! ✈️🌍**
