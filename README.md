@@ -13,6 +13,8 @@ An intelligent group trip planning application that uses AI-powered conflict res
 - **Real-time Status Updates**: Track user readiness and resolution progress
 
 ## 🏗️ Architecture
+<img width="1536" height="1024" alt="ChatGPT Image Jun 16, 2026, 10_31_00 AM" src="https://github.com/user-attachments/assets/34d1e5b3-a327-4499-8fa8-e7e82a876eb7" />
+
 
 ### Backend Structure
 
