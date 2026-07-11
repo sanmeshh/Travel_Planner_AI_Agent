@@ -12,7 +12,6 @@ from graph.workflow import app as agent
 
 from agents.itinerary_agent import plan_itinerary
 
-
 app = FastAPI()
 
 app.add_middleware(
@@ -22,7 +21,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 #id and tripstate object
 sessions: dict[str, TripState] = {}
@@ -92,6 +90,7 @@ def lock_group(session_id: str):
         "expected_users": state.expected_users
     }
 
+
 #Mark Ready and Resolve
 @app.post("/ready")
 def mark_ready(session_id: str, user_id: str):
@@ -125,6 +124,7 @@ def mark_ready(session_id: str, user_id: str):
         f"expected={state.expected_users}"
     )
 
+
     #Resolve exactly once
     if (
         state.expected_users is not None
@@ -133,6 +133,7 @@ def mark_ready(session_id: str, user_id: str):
         and state.resolved is None
     ):
         
+
         # Langgraph resolution
         raw = agent.invoke(state.model_dump())
         state = TripState(**raw)
@@ -149,8 +150,6 @@ def mark_ready(session_id: str, user_id: str):
                 "excluded_preferences", {}
             ),
         )
-
-      
 
         return {
             "status": "final",
