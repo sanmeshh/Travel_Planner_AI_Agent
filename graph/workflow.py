@@ -22,7 +22,7 @@ def resolve(state: TripState):
 def should_retry(state: TripState):
     
     if not state.itinerary or len(state.itinerary) < 1:
-        print("No ")
+        print("No more links ,printing the itinerary")
         return "plan_itinerary" 
     
     #check for duplicate links 

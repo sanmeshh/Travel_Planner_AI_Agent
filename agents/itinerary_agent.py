@@ -1,4 +1,4 @@
-from llm_wrapper import llm
+from agents.llm_wrapper import llm
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.messages import HumanMessage
 import json
