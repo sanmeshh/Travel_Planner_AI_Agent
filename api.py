@@ -92,9 +92,9 @@ def lock_group(session_id: str):
 
 
 #Mark Ready and Resolve
+
 @app.post("/ready")
 def mark_ready(session_id: str, user_id: str):
-    
     if session_id not in sessions:
         return {"status": "error", "message": "Session not found"}
 
@@ -117,6 +117,10 @@ def mark_ready(session_id: str, user_id: str):
     if user_id not in state.ready_users:
         state.ready_users.append(user_id)
 
+    # --- ADD THIS SAFE AUTOMATIC LOCK FOR SINGLE USERS ---
+    if state.expected_users is None and len(state.users) == 1:
+        state.expected_users = 1
+
     print(
         f"[SESSION {session_id}] "
         f"users={state.users}, "
@@ -124,25 +128,22 @@ def mark_ready(session_id: str, user_id: str):
         f"expected={state.expected_users}"
     )
 
-
-    #Resolve exactly once
+    # Resolve exactly once
     if (
         state.expected_users is not None
         and len(state.users) == state.expected_users
         and set(state.ready_users) == set(state.users)
         and state.resolved is None
     ):
-        
-
         # Langgraph resolution
         raw = agent.invoke(state.model_dump())
         state = TripState(**raw)
         sessions[session_id] = state
 
-        #decision model 
+        # decision model 
         final_decision = ResolvedGroupPreference(**state.resolved)
 
-        #Generate explanation (read-only)
+        # Generate explanation (read-only)
         explanation = generate_explanation(
             resolved_decision=state.resolved,
             votes=state.resolved.get("votes", {}),
@@ -155,7 +156,7 @@ def mark_ready(session_id: str, user_id: str):
             "status": "final",
             "result": final_decision,
             "explanation": explanation,
-            'itinerary':state.itinerary
+            'itinerary': state.itinerary
         }
 
     return {
