@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'https://travel-planner-ai-agent-72ii.onrender.com';
 
 export default function App() {
   const [sessionId, setSessionId] = useState("trip1");
