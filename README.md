@@ -1,4 +1,4 @@
-# AI Trip Planner
+# Group Travel Planner
 
 An intelligent group trip planning application that uses AI-powered conflict resolution to create collaborative itineraries. This project combines multiple user preferences into a unified trip plan using LangGraph, Groq LLM, and FastAPI.
 
@@ -13,6 +13,8 @@ An intelligent group trip planning application that uses AI-powered conflict res
 - **Real-time Status Updates**: Track user readiness and resolution progress
 
 ## 🏗️ Architecture
+<img width="1536" height="1024" alt="ChatGPT Image Jun 16, 2026, 10_31_00 AM" src="https://github.com/user-attachments/assets/34d1e5b3-a327-4499-8fa8-e7e82a876eb7" />
+
 
 ### Backend Structure
 
@@ -248,22 +250,5 @@ docker run -p 8000:8000 -e GROQ_API_KEY=your_api_key ai-trip-planner
 3. Update the workflow in `graph/workflow.py`
 4. Add API endpoints in `api.py`
 
-## 📝 License
 
-This project is open source and available under the MIT License.
 
-## 👤 Author
-
-**Sanmesh** - [GitHub Profile](https://github.com/sanmeshh)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📞 Support
-
-For issues, questions, or suggestions, please open an issue on the GitHub repository.
-
----
-
-**Happy Trip Planning! ✈️🌍**

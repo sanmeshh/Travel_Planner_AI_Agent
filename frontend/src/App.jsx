@@ -1,375 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_BASE_URL = 'https://squabbier-semipermeable-moises.ngrok-free.dev';
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "#0a0f1e",
-    padding: "40px 20px",
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-  },
-  container: {
-    maxWidth: 680,
-    margin: "0 auto",
-  },
-  header: {
-    textAlign: "center",
-    marginBottom: 48,
-  },
-  badge: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    background: "rgba(99,102,241,0.15)",
-    border: "1px solid rgba(99,102,241,0.3)",
-    color: "#a5b4fc",
-    fontSize: 11,
-    fontWeight: 600,
-    letterSpacing: "0.08em",
-    textTransform: "uppercase",
-    padding: "5px 12px",
-    borderRadius: 100,
-    marginBottom: 16,
-  },
-  h1: {
-    fontSize: 36,
-    fontWeight: 700,
-    color: "#f1f5f9",
-    margin: "0 0 10px",
-    letterSpacing: "-0.02em",
-    lineHeight: 1.2,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: "#64748b",
-    margin: 0,
-  },
-  card: {
-    background: "#111827",
-    border: "1px solid #1e293b",
-    borderRadius: 16,
-    padding: "28px 32px",
-    marginBottom: 16,
-  },
-  cardTitle: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: "#6366f1",
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    marginBottom: 20,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: "50%",
-    background: "#6366f1",
-  },
-  inputRow: {
-    display: "flex",
-    gap: 12,
-    marginBottom: 12,
-  },
-  inputWrap: {
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    gap: 6,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: 500,
-    color: "#475569",
-    letterSpacing: "0.04em",
-  },
-  input: {
-    width: "100%",
-    padding: "11px 14px",
-    borderRadius: 10,
-    border: "1px solid #1e293b",
-    fontSize: 14,
-    backgroundColor: "#0d1525",
-    color: "#e2e8f0",
-    outline: "none",
-    transition: "border-color 0.2s, box-shadow 0.2s",
-    boxSizing: "border-box",
-    fontFamily: "inherit",
-  },
-  btnRow: {
-    display: "flex",
-    gap: 10,
-    marginTop: 24,
-    flexWrap: "wrap",
-  },
-  btnPrimary: {
-    padding: "11px 20px",
-    borderRadius: 10,
-    border: "none",
-    cursor: "pointer",
-    fontWeight: 600,
-    fontSize: 13,
-    background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-    color: "#fff",
-    letterSpacing: "0.02em",
-    transition: "opacity 0.2s, transform 0.1s",
-    fontFamily: "inherit",
-  },
-  btnSecondary: {
-    padding: "11px 20px",
-    borderRadius: 10,
-    border: "1px solid #1e293b",
-    cursor: "pointer",
-    fontWeight: 600,
-    fontSize: 13,
-    background: "#0d1525",
-    color: "#94a3b8",
-    letterSpacing: "0.02em",
-    transition: "border-color 0.2s, color 0.2s",
-    fontFamily: "inherit",
-  },
-  btnSuccess: {
-    padding: "11px 20px",
-    borderRadius: 10,
-    border: "none",
-    cursor: "pointer",
-    fontWeight: 600,
-    fontSize: 13,
-    background: "linear-gradient(135deg, #10b981, #059669)",
-    color: "#fff",
-    letterSpacing: "0.02em",
-    transition: "opacity 0.2s, transform 0.1s",
-    fontFamily: "inherit",
-  },
-  status: {
-    marginTop: 16,
-    fontSize: 13,
-    color: "#64748b",
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  resultCard: {
-    background: "#111827",
-    border: "1px solid #1e293b",
-    borderRadius: 16,
-    padding: "28px 32px",
-    marginBottom: 16,
-    borderTop: "2px solid #10b981",
-  },
-  resultTitle: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: "#10b981",
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    marginBottom: 20,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  chip: {
-    display: "inline-flex",
-    alignItems: "center",
-    background: "#0d1525",
-    border: "1px solid #1e293b",
-    borderRadius: 8,
-    padding: "6px 12px",
-    fontSize: 13,
-    color: "#e2e8f0",
-    marginBottom: 10,
-  },
-  chipLabel: {
-    fontSize: 11,
-    fontWeight: 600,
-    color: "#475569",
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    marginRight: 8,
-  },
-  explainCard: {
-    background: "#111827",
-    border: "1px solid #1e293b",
-    borderTop: "2px solid #6366f1",
-    borderRadius: 16,
-    overflow: "hidden",
-    marginBottom: 16,
-  },
-  explainHeader: {
-    padding: "24px 32px 20px",
-    borderBottom: "1px solid #1e293b",
-  },
-  explainTitle: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: "#6366f1",
-    textTransform: "uppercase",
-    letterSpacing: "0.08em",
-    marginBottom: 10,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  explainOverview: {
-    fontSize: 14,
-    color: "#94a3b8",
-    lineHeight: 1.7,
-    margin: 0,
-  },
-  sectionList: {
-    padding: "0 0 8px 0",
-  },
-  section: {
-    padding: "18px 32px",
-    borderBottom: "1px solid #1e293b",
-    display: "flex",
-    gap: 16,
-    alignItems: "flex-start",
-    transition: "background 0.15s",
-  },
-  sectionIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: 14,
-    flexShrink: 0,
-    marginTop: 1,
-  },
-  sectionBody: {
-    flex: 1,
-  },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: "#e2e8f0",
-    marginBottom: 5,
-    letterSpacing: "-0.01em",
-  },
-  sectionText: {
-    fontSize: 13,
-    color: "#64748b",
-    lineHeight: 1.65,
-    margin: 0,
-  },
-  itinCard: {
-    background: "#111827",
-    border: "1px solid #1e293b",
-    borderTop: "2px solid #8b5cf6",
-    borderRadius: 16,
-    padding: "28px 32px",
-    marginBottom: 16,
-  },
-  dayHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 14,
-  },
-  dayBadge: {
-    background: "rgba(139,92,246,0.15)",
-    border: "1px solid rgba(139,92,246,0.3)",
-    color: "#a78bfa",
-    fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: "0.08em",
-    textTransform: "uppercase",
-    padding: "4px 10px",
-    borderRadius: 100,
-    whiteSpace: "nowrap",
-  },
-  dayTheme: {
-    fontSize: 15,
-    fontWeight: 600,
-    color: "#e2e8f0",
-    margin: 0,
-  },
-  timelineWrap: {
-    display: "flex",
-    gap: 12,
-    marginBottom: 4,
-  },
-  timelineLeft: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    width: 20,
-    flexShrink: 0,
-  },
-  timelineDot: {
-    width: 10,
-    height: 10,
-    borderRadius: "50%",
-    background: "#6366f1",
-    border: "2px solid #111827",
-    outline: "2px solid #6366f1",
-    flexShrink: 0,
-    marginTop: 5,
-    zIndex: 1,
-  },
-  timelineLine: {
-    width: 1,
-    flex: 1,
-    background: "linear-gradient(to bottom, #6366f1 0%, #1e293b 100%)",
-    minHeight: 20,
-    marginTop: 6,
-  },
-  actItem: {
-    flex: 1,
-    padding: "12px 16px",
-    background: "#0d1525",
-    border: "1px solid #1e293b",
-    borderRadius: 10,
-    marginBottom: 12,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: 12,
-  },
-  actTime: {
-    display: "inline-flex",
-    alignItems: "center",
-    background: "rgba(99,102,241,0.12)",
-    border: "1px solid rgba(99,102,241,0.25)",
-    color: "#a5b4fc",
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: "0.07em",
-    textTransform: "uppercase",
-    padding: "3px 8px",
-    borderRadius: 6,
-    marginBottom: 7,
-  },
-  actDesc: {
-    fontSize: 13,
-    color: "#cbd5e1",
-    margin: 0,
-    lineHeight: 1.55,
-  },
-  bookLink: {
-    padding: "5px 10px",
-    background: "rgba(99,102,241,0.15)",
-    border: "1px solid rgba(99,102,241,0.3)",
-    color: "#a5b4fc",
-    borderRadius: 7,
-    fontSize: 11,
-    fontWeight: 700,
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-    letterSpacing: "0.04em",
-  },
-  divider: {
-    height: 1,
-    background: "#1e293b",
-    margin: "24px 0",
-  },
-};
+const API_BASE_URL = 'http://localhost:8000';
 
 export default function App() {
   const [sessionId, setSessionId] = useState("trip1");
@@ -459,313 +91,729 @@ export default function App() {
     }
   };
 
-  const focusStyle = (e) => {
-    e.target.style.borderColor = "#6366f1";
-    e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.15)";
-  };
-  const blurStyle = (e) => {
-    e.target.style.borderColor = "#1e293b";
-    e.target.style.boxShadow = "none";
-  };
+  const sectionMeta = [
+    { key: "location", data: explanation?.location, icon: "📍", tone: "coral" },
+    { key: "dates", data: explanation?.dates, icon: "🗓", tone: "teal" },
+    { key: "trip_type", data: explanation?.trip_type, icon: "🧭", tone: "gold" },
+    { key: "budget", data: explanation?.budget, icon: "💳", tone: "teal" },
+    { key: "activities", data: explanation?.activities, icon: "🎒", tone: "coral" },
+  ].filter((s) => s.data);
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
+    <div className="tp-page">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
-        {/* Header */}
-        <div style={styles.header}>
-          <div style={styles.badge}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#818cf8", display: "inline-block" }} />
-            AI-Powered
-          </div>
-          <h1 style={styles.h1}>Group Travel Planner</h1>
-          <p style={styles.subtitle}>Coordinate preferences. Let AI find the perfect trip for everyone.</p>
+        .tp-page {
+          --deep: #0c1420;
+          --deep2: #16202f;
+          --card: #131d2e;
+          --card-line: rgba(255,255,255,0.08);
+          --coral: #f2895e;
+          --coral-soft: rgba(242,137,94,0.16);
+          --teal: #3fb6a8;
+          --teal-soft: rgba(63,182,168,0.16);
+          --gold: #e8b464;
+          --paper: #faf3e6;
+          --ink: #26221c;
+          --ink-soft: #6b6355;
+          --text: #d9e2ef;
+          --text-soft: #8592a8;
+          --text-faint: #4d5a70;
+
+          min-height: 100vh;
+          padding: 56px 20px 80px;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          color: var(--text);
+          position: relative;
+          overflow-x: hidden;
+          background:
+            radial-gradient(ellipse 900px 500px at 50% -10%, rgba(242,137,94,0.14), transparent 60%),
+            radial-gradient(ellipse 700px 500px at 90% 10%, rgba(63,182,168,0.10), transparent 60%),
+            linear-gradient(180deg, #0a1119 0%, #0c1420 40%, #0d1626 100%);
+        }
+
+        .tp-page::before {
+          content: "";
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          opacity: 0.35;
+          background-image:
+            radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+          background-size: 26px 26px;
+          mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, black, transparent 70%);
+          z-index: 0;
+        }
+
+        .tp-scene {
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 0;
+          width: 100%;
+          height: 100%;
+        }
+        .tp-scene svg { width: 100%; height: 100%; display: block; }
+
+        .tp-plane-fly {
+          animation: tp-drift 14s ease-in-out infinite;
+          transform-origin: center;
+        }
+        @keyframes tp-drift {
+          0%   { transform: translate(0px, 0px); }
+          50%  { transform: translate(-10px, 6px); }
+          100% { transform: translate(0px, 0px); }
+        }
+
+        .tp-container {
+          max-width: 700px;
+          margin: 0 auto;
+          position: relative;
+          z-index: 1;
+        }
+
+        .tp-hero {
+          text-align: center;
+          margin-bottom: 44px;
+        }
+
+        .tp-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--coral);
+          background: var(--coral-soft);
+          border: 1px dashed rgba(242,137,94,0.45);
+          padding: 7px 16px;
+          border-radius: 100px;
+          margin-bottom: 22px;
+        }
+
+        .tp-h1 {
+          font-family: 'Fraunces', serif;
+          font-size: 44px;
+          font-weight: 600;
+          line-height: 1.08;
+          letter-spacing: -0.01em;
+          color: #f3ede1;
+          margin: 0 0 14px;
+        }
+        .tp-h1 em {
+          font-style: italic;
+          font-weight: 500;
+          background: linear-gradient(120deg, var(--coral), var(--gold));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+
+        .tp-subtitle {
+          font-size: 15px;
+          color: var(--text-soft);
+          margin: 0;
+        }
+
+        .tp-card {
+          background: var(--card);
+          border: 1px solid var(--card-line);
+          border-radius: 18px;
+          padding: 26px 30px;
+          margin-bottom: 18px;
+          box-shadow: 0 20px 40px -24px rgba(0,0,0,0.6);
+        }
+
+        .tp-card-title {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--teal);
+          margin-bottom: 20px;
+        }
+        .tp-card-title .tp-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: var(--teal);
+          box-shadow: 0 0 0 4px var(--teal-soft);
+        }
+
+        .tp-input-row { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+        .tp-input-wrap { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 7px; }
+        .tp-label {
+          font-size: 11px; font-weight: 600; color: var(--text-faint);
+          letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .tp-input {
+          width: 100%;
+          padding: 11px 14px;
+          border-radius: 10px;
+          border: 1px solid var(--card-line);
+          font-size: 14px;
+          background: #0c1420;
+          color: var(--text);
+          outline: none;
+          box-sizing: border-box;
+          font-family: inherit;
+          transition: border-color 0.2s, box-shadow 0.2s;
+          color-scheme: dark;
+        }
+        .tp-input::placeholder { color: var(--text-faint); }
+        .tp-input:focus {
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px var(--teal-soft);
+        }
+
+        .tp-field { margin-bottom: 14px; }
+
+        .tp-btn-row { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+        .tp-btn {
+          padding: 12px 20px;
+          border-radius: 10px;
+          border: none;
+          cursor: pointer;
+          font-weight: 600;
+          font-size: 13px;
+          letter-spacing: 0.02em;
+          font-family: inherit;
+          transition: transform 0.12s ease, filter 0.2s ease;
+        }
+        .tp-btn:active { transform: translateY(1px); }
+        .tp-btn:hover { filter: brightness(1.08); }
+        .tp-btn-primary {
+          background: linear-gradient(135deg, var(--coral), #e2734a);
+          color: #1a0f0a;
+        }
+        .tp-btn-secondary {
+          background: transparent;
+          border: 1px solid var(--card-line);
+          color: var(--text-soft);
+        }
+        .tp-btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+        .tp-btn-success {
+          background: linear-gradient(135deg, var(--teal), #2c8f83);
+          color: #06201c;
+        }
+
+        .tp-status {
+          margin-top: 18px;
+          font-size: 13px;
+          color: var(--text-soft);
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          font-family: 'JetBrains Mono', monospace;
+        }
+        .tp-status-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: var(--coral);
+          flex-shrink: 0;
+        }
+
+        /* --- Boarding pass (final decision) --- */
+        .tp-ticket {
+          position: relative;
+          display: flex;
+          background: var(--paper);
+          border-radius: 18px;
+          margin-bottom: 20px;
+          box-shadow: 0 24px 50px -20px rgba(0,0,0,0.55);
+          color: var(--ink);
+          overflow: hidden;
+        }
+        .tp-ticket-main {
+          flex: 1;
+          padding: 26px 28px;
+        }
+        .tp-ticket-stub {
+          width: 108px;
+          flex-shrink: 0;
+          background: var(--teal);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+        }
+        .tp-ticket-stub span {
+          writing-mode: vertical-rl;
+          transform: rotate(180deg);
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #ecfffb;
+        }
+        .tp-ticket::before, .tp-ticket::after {
+          content: "";
+          position: absolute;
+          width: 22px; height: 22px;
+          background: #0c1420;
+          border-radius: 50%;
+          right: 96px;
+          z-index: 2;
+        }
+        .tp-ticket::before { top: -11px; }
+        .tp-ticket::after { bottom: -11px; }
+        .tp-ticket-perf {
+          position: absolute;
+          top: 0; bottom: 0;
+          right: 108px;
+          width: 0;
+          border-right: 2px dashed rgba(38,34,28,0.25);
+        }
+
+        .tp-ticket-eyebrow {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--teal);
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          margin-bottom: 18px;
+        }
+
+        .tp-ticket-dest {
+          font-family: 'Fraunces', serif;
+          font-size: 28px;
+          font-weight: 600;
+          margin: 0 0 18px;
+          color: var(--ink);
+        }
+
+        .tp-ticket-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 14px 20px;
+        }
+        .tp-ticket-item { display: flex; flex-direction: column; gap: 3px; }
+        .tp-ticket-item-label {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--ink-soft);
+        }
+        .tp-ticket-item-value {
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--ink);
+        }
+
+        /* --- Explanation --- */
+        .tp-explain-head { margin-bottom: 8px; }
+        .tp-explain-overview {
+          font-size: 14px;
+          color: var(--text-soft);
+          line-height: 1.7;
+          margin: 0 0 4px;
+        }
+        .tp-section {
+          display: flex;
+          gap: 15px;
+          align-items: flex-start;
+          padding: 16px 0;
+          border-top: 1px solid var(--card-line);
+        }
+        .tp-section:first-of-type { border-top: none; padding-top: 18px; }
+        .tp-section-icon {
+          width: 32px; height: 32px;
+          border-radius: 9px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 14px;
+          flex-shrink: 0;
+        }
+        .tp-section-icon.coral { background: var(--coral-soft); }
+        .tp-section-icon.teal { background: var(--teal-soft); }
+        .tp-section-icon.gold { background: rgba(232,180,100,0.16); }
+        .tp-section-title {
+          font-size: 13px; font-weight: 600; color: #eef2f8;
+          margin-bottom: 4px; letter-spacing: -0.01em;
+        }
+        .tp-section-text { font-size: 13px; color: var(--text-soft); line-height: 1.65; margin: 0; }
+
+        /* --- Itinerary --- */
+        .tp-day { margin-bottom: 26px; }
+        .tp-day:last-child { margin-bottom: 0; }
+        .tp-day-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .tp-day-badge {
+          font-family: 'JetBrains Mono', monospace;
+          background: var(--coral-soft);
+          border: 1px solid rgba(242,137,94,0.35);
+          color: var(--coral);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          padding: 5px 12px;
+          border-radius: 100px;
+          white-space: nowrap;
+        }
+        .tp-day-theme { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; color: #eef2f8; margin: 0; font-style: italic; }
+
+        .tp-timeline-row { display: flex; gap: 12px; }
+        .tp-timeline-track {
+          display: flex; flex-direction: column; align-items: center;
+          width: 20px; flex-shrink: 0;
+        }
+        .tp-plane {
+          font-size: 13px;
+          transform: rotate(90deg);
+          margin-top: 4px;
+        }
+        .tp-timeline-line {
+          width: 0; flex: 1; min-height: 22px; margin-top: 4px;
+          border-left: 2px dashed rgba(63,182,168,0.35);
+        }
+        .tp-activity {
+          flex: 1;
+          padding: 13px 16px;
+          background: #0c1420;
+          border: 1px solid var(--card-line);
+          border-radius: 12px;
+          margin-bottom: 14px;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        .tp-activity-time {
+          display: inline-flex;
+          font-family: 'JetBrains Mono', monospace;
+          background: var(--teal-soft);
+          color: var(--teal);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 3px 9px;
+          border-radius: 6px;
+          margin-bottom: 8px;
+        }
+        .tp-activity-desc { font-size: 13px; color: #cfd9e6; margin: 0; line-height: 1.55; }
+        .tp-booklink {
+          padding: 6px 11px;
+          background: var(--coral-soft);
+          border: 1px solid rgba(242,137,94,0.35);
+          color: var(--coral);
+          border-radius: 7px;
+          font-size: 11px;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
+          letter-spacing: 0.03em;
+        }
+
+        @media (max-width: 480px) {
+          .tp-h1 { font-size: 32px; }
+          .tp-ticket { flex-direction: column; }
+          .tp-ticket-stub { width: 100%; height: 44px; }
+          .tp-ticket-stub span { writing-mode: horizontal-tb; transform: none; }
+          .tp-ticket::before, .tp-ticket::after { display: none; }
+          .tp-ticket-perf { display: none; }
+        }
+      `}</style>
+
+      <div className="tp-scene" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <radialGradient id="tpSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#f2c88a" stopOpacity="0.9" />
+              <stop offset="45%" stopColor="#f2895e" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="#f2895e" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="tpFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#233246" />
+              <stop offset="100%" stopColor="#1b283c" />
+            </linearGradient>
+            <linearGradient id="tpMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#182136" />
+              <stop offset="100%" stopColor="#131b2c" />
+            </linearGradient>
+            <linearGradient id="tpNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#101724" />
+              <stop offset="100%" stopColor="#0a0f18" />
+            </linearGradient>
+          </defs>
+
+          {/* sun glow */}
+          <circle cx="1180" cy="150" r="170" fill="url(#tpSun)" />
+          <circle cx="1180" cy="150" r="46" fill="#f6d9ab" opacity="0.85" />
+
+          {/* stars, scattered */}
+          <g fill="#ffffff" opacity="0.5">
+            <circle cx="120" cy="90" r="1.6" />
+            <circle cx="260" cy="160" r="1.2" />
+            <circle cx="360" cy="70" r="1.8" />
+            <circle cx="70" cy="220" r="1.3" />
+            <circle cx="480" cy="130" r="1.2" />
+            <circle cx="620" cy="60" r="1.6" />
+            <circle cx="820" cy="100" r="1.3" />
+            <circle cx="960" cy="50" r="1.8" />
+            <circle cx="1340" cy="260" r="1.4" />
+            <circle cx="1400" cy="90" r="1.2" />
+          </g>
+
+          {/* dashed flight route with plane */}
+          <path
+            d="M 90 260 Q 480 60 760 190 T 1300 250"
+            fill="none"
+            stroke="#f2c88a"
+            strokeWidth="2"
+            strokeDasharray="1 14"
+            strokeLinecap="round"
+            opacity="0.55"
+          />
+          <circle cx="90" cy="260" r="4" fill="#f2895e" opacity="0.8" />
+          <circle cx="1300" cy="250" r="4" fill="#3fb6a8" opacity="0.8" />
+          <g className="tp-plane-fly" transform="translate(760,178) rotate(18)">
+            <text x="0" y="0" fontSize="22" fill="#f6ecdd" opacity="0.9">✈</text>
+          </g>
+
+          {/* far mountains */}
+          <polygon
+            fill="url(#tpFar)"
+            opacity="0.55"
+            points="0,620 140,500 260,580 420,460 560,560 720,470 900,570 1080,480 1240,570 1440,500 1440,900 0,900"
+          />
+          {/* mid mountains */}
+          <polygon
+            fill="url(#tpMid)"
+            opacity="0.75"
+            points="0,700 180,560 340,660 520,540 700,650 900,550 1100,660 1280,560 1440,650 1440,900 0,900"
+          />
+          {/* near mountains, with faint snow caps */}
+          <polygon
+            fill="url(#tpNear)"
+            points="0,780 220,620 420,760 640,600 860,760 1080,610 1300,760 1440,700 1440,900 0,900"
+          />
+          <polygon fill="#e9eef5" opacity="0.12" points="220,620 250,650 190,652" />
+          <polygon fill="#e9eef5" opacity="0.12" points="640,600 670,632 610,634" />
+          <polygon fill="#e9eef5" opacity="0.1" points="1080,610 1108,640 1052,642" />
+        </svg>
+      </div>
+
+      <div className="tp-container">
+
+        {/* Hero */}
+        <div className="tp-hero">
+          <div className="tp-eyebrow">✈ &nbsp;Group Itinerary Agent</div>
+          <h1 className="tp-h1">Where To <em>Next?</em></h1>
+          <p className="tp-subtitle">Every voice gets a say. One trip everyone actually wants.</p>
         </div>
 
-        {/* Session Card */}
-        <div style={styles.card}>
-          <div style={styles.cardTitle}>
-            <div style={styles.dot} />
-            Session
-          </div>
-          <div style={styles.inputRow}>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>Session ID</label>
+        {/* Session */}
+        <div className="tp-card">
+          <div className="tp-card-title"><span className="tp-dot" />Trip Session</div>
+          <div className="tp-input-row">
+            <div className="tp-input-wrap">
+              <label className="tp-label">Session ID</label>
               <input
-                style={styles.input}
+                className="tp-input"
                 value={sessionId}
                 placeholder="e.g. trip1"
                 onChange={(e) => setSessionId(e.target.value)}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
               />
             </div>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>User ID</label>
+            <div className="tp-input-wrap">
+              <label className="tp-label">User ID</label>
               <input
-                style={styles.input}
+                className="tp-input"
                 value={userId}
                 placeholder="e.g. u1"
                 onChange={(e) => setUserId(e.target.value)}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
               />
             </div>
           </div>
         </div>
 
-        {/* Preferences Card */}
-        <div style={styles.card}>
-          <div style={styles.cardTitle}>
-            <div style={styles.dot} />
-            My Preferences
-          </div>
+        {/* Preferences */}
+        <div className="tp-card">
+          <div className="tp-card-title"><span className="tp-dot" />My Preferences</div>
 
-          <div style={styles.inputRow}>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>Min Budget (₹)</label>
-              <input
-                style={styles.input}
-                name="budget_min"
-                type="number"
-                placeholder="0"
-                onChange={update}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
-              />
+          <div className="tp-input-row">
+            <div className="tp-input-wrap">
+              <label className="tp-label">Min Budget (₹)</label>
+              <input className="tp-input" name="budget_min" type="number" placeholder="0" onChange={update} />
             </div>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>Max Budget (₹)</label>
-              <input
-                style={styles.input}
-                name="budget_max"
-                type="number"
-                placeholder="50000"
-                onChange={update}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
-              />
+            <div className="tp-input-wrap">
+              <label className="tp-label">Max Budget (₹)</label>
+              <input className="tp-input" name="budget_max" type="number" placeholder="50000" onChange={update} />
             </div>
           </div>
 
-          <div style={{ marginBottom: 12 }}>
-            <label style={styles.label}>Preferred Location</label>
+          <div className="tp-field">
+            <label className="tp-label">Preferred Location</label>
             <input
-              style={{ ...styles.input, marginTop: 6 }}
+              className="tp-input"
+              style={{ marginTop: 6 }}
               name="preferred_location"
               placeholder="e.g. Lonavala, Goa, Manali"
               onChange={update}
-              onFocus={focusStyle}
-              onBlur={blurStyle}
             />
           </div>
 
-          <div style={{ marginBottom: 12 }}>
-            <label style={styles.label}>Activities (comma-separated)</label>
+          <div className="tp-field">
+            <label className="tp-label">Activities (comma-separated)</label>
             <input
-              style={{ ...styles.input, marginTop: 6 }}
+              className="tp-input"
+              style={{ marginTop: 6 }}
               name="activities"
               placeholder="e.g. Water park, chikki shopping, hiking"
               onChange={update}
-              onFocus={focusStyle}
-              onBlur={blurStyle}
             />
           </div>
 
-          <div style={{ marginBottom: 12 }}>
-            <label style={styles.label}>Trip Type</label>
+          <div className="tp-field">
+            <label className="tp-label">Trip Type</label>
             <input
-              style={{ ...styles.input, marginTop: 6 }}
+              className="tp-input"
+              style={{ marginTop: 6 }}
               name="trip_type"
               placeholder="e.g. Road trip, Weekend getaway, Adventure"
               value={form.trip_type}
               onChange={update}
-              onFocus={focusStyle}
-              onBlur={blurStyle}
             />
           </div>
 
-          <div style={styles.inputRow}>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>Start Date</label>
+          <div className="tp-input-row">
+            <div className="tp-input-wrap">
+              <label className="tp-label">Start Date</label>
               <input
                 type="date"
-                style={{ ...styles.input, marginTop: 6, colorScheme: "dark" }}
+                className="tp-input"
+                style={{ marginTop: 6 }}
                 name="startdate"
                 value={form.startdate}
                 onChange={update}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
               />
             </div>
-            <div style={styles.inputWrap}>
-              <label style={styles.label}>End Date</label>
+            <div className="tp-input-wrap">
+              <label className="tp-label">End Date</label>
               <input
                 type="date"
-                style={{ ...styles.input, marginTop: 6, colorScheme: "dark" }}
+                className="tp-input"
+                style={{ marginTop: 6 }}
                 name="enddate"
                 value={form.enddate}
                 onChange={update}
-                onFocus={focusStyle}
-                onBlur={blurStyle}
               />
             </div>
           </div>
 
-          <div style={styles.btnRow}>
-            <button style={styles.btnPrimary} onClick={submit}>Save Preferences</button>
-            <button style={styles.btnSecondary} onClick={lockGroup}>Lock Group</button>
-            <button style={styles.btnSuccess} onClick={markReady}>Mark Ready</button>
+          <div className="tp-btn-row">
+            <button className="tp-btn tp-btn-primary" onClick={submit}>Save Preferences</button>
+            <button className="tp-btn tp-btn-secondary" onClick={lockGroup}>Lock Group</button>
+            <button className="tp-btn tp-btn-success" onClick={markReady}>Mark Ready</button>
           </div>
 
           {status && (
-            <div style={styles.status}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#6366f1", display: "inline-block", flexShrink: 0 }} />
+            <div className="tp-status">
+              <span className="tp-status-dot" />
               {status}
             </div>
           )}
         </div>
 
-        {/* Final Decision */}
+        {/* Final Decision — boarding pass */}
         {finalDecision && (
-          <div style={styles.resultCard}>
-            <div style={styles.resultTitle}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
-              Final Trip Plan
+          <div className="tp-ticket">
+            <div className="tp-ticket-perf" />
+            <div className="tp-ticket-main">
+              <div className="tp-ticket-eyebrow">🎫 Boarding Pass · Final Trip Plan</div>
+              <h2 className="tp-ticket-dest">{finalDecision.final_location}</h2>
+
+              <div className="tp-ticket-grid">
+                {finalDecision.final_budget && (
+                  <div className="tp-ticket-item">
+                    <span className="tp-ticket-item-label">Budget</span>
+                    <span className="tp-ticket-item-value">
+                      ₹{finalDecision.final_budget.min_budget} – ₹{finalDecision.final_budget.max_budget}
+                    </span>
+                  </div>
+                )}
+                {finalDecision.trip_type && (
+                  <div className="tp-ticket-item">
+                    <span className="tp-ticket-item-label">Trip Type</span>
+                    <span className="tp-ticket-item-value">{finalDecision.trip_type}</span>
+                  </div>
+                )}
+                <div className="tp-ticket-item" style={{ gridColumn: "1 / -1" }}>
+                  <span className="tp-ticket-item-label">Activities</span>
+                  <span className="tp-ticket-item-value">
+                    {finalDecision.activities?.map((a) => (typeof a === 'string' ? a : a.name)).join(", ")}
+                  </span>
+                </div>
+              </div>
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={styles.chip}>
-                <span style={styles.chipLabel}>Location</span>
-                {finalDecision.final_location}
-              </div>
-
-              {finalDecision.final_budget && (
-                <div style={styles.chip}>
-                  <span style={styles.chipLabel}>Budget</span>
-                  ₹{finalDecision.final_budget.min_budget} – ₹{finalDecision.final_budget.max_budget}
-                </div>
-              )}
-
-              <div style={styles.chip}>
-                <span style={styles.chipLabel}>Activities</span>
-                {finalDecision.activities?.map((a) => (typeof a === 'string' ? a : a.name)).join(", ")}
-              </div>
-
-              {finalDecision.trip_type && (
-                <div style={styles.chip}>
-                  <span style={styles.chipLabel}>Type</span>
-                  {finalDecision.trip_type}
-                </div>
-              )}
+            <div className="tp-ticket-stub">
+              <span>Confirmed</span>
             </div>
           </div>
         )}
 
         {/* Explanation */}
         {explanation && (
-          <div style={styles.explainCard}>
-            <div style={styles.explainHeader}>
-              <div style={styles.explainTitle}>
-                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#6366f1", display: "inline-block" }} />
-                Why this decision?
+          <div className="tp-card">
+            <div className="tp-explain-head">
+              <div className="tp-card-title"><span className="tp-dot" style={{ background: "var(--coral)", boxShadow: "0 0 0 4px var(--coral-soft)" }} />Why This Trip?</div>
+              <p className="tp-explain-overview">{explanation.overview}</p>
+            </div>
+            {sectionMeta.map(({ key, data, icon, tone }) => (
+              <div className="tp-section" key={key}>
+                <div className={`tp-section-icon ${tone}`}>{icon}</div>
+                <div>
+                  <div className="tp-section-title">{data.title}</div>
+                  <p className="tp-section-text">{data.summary}</p>
+                </div>
               </div>
-              <p style={styles.explainOverview}>{explanation.overview}</p>
-            </div>
-
-            <div style={styles.sectionList}>
-              {[
-                {
-                  key: "location",
-                  data: explanation.location,
-                  icon: "📍",
-                  iconBg: "rgba(99,102,241,0.12)",
-                },
-                {
-                  key: "dates",
-                  data: explanation.dates,
-                  icon: "🗓",
-                  iconBg: "rgba(16,185,129,0.12)",
-                },
-                {
-                  key: "trip_type",
-                  data: explanation.trip_type,
-                  icon: "🚗",
-                  iconBg: "rgba(245,158,11,0.12)",
-                },
-                {
-                  key: "budget",
-                  data: explanation.budget,
-                  icon: "💰",
-                  iconBg: "rgba(59,130,246,0.12)",
-                },
-                {
-                  key: "activities",
-                  data: explanation.activities,
-                  icon: "🎯",
-                  iconBg: "rgba(139,92,246,0.12)",
-                },
-              ]
-                .filter(({ data }) => data)
-                .map(({ key, data, icon, iconBg }, idx, arr) => (
-                  <div
-                    key={key}
-                    style={{
-                      ...styles.section,
-                      borderBottom: idx === arr.length - 1 ? "none" : "1px solid #1e293b",
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#0d1525")}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                  >
-                    <div style={{ ...styles.sectionIcon, background: iconBg }}>
-                      <span style={{ fontSize: 15 }}>{icon}</span>
-                    </div>
-                    <div style={styles.sectionBody}>
-                      <div style={styles.sectionTitle}>{data.title}</div>
-                      <p style={styles.sectionText}>{data.summary}</p>
-                    </div>
-                  </div>
-                ))}
-            </div>
+            ))}
           </div>
         )}
 
         {/* Itinerary */}
         {itinerary && (
-          <div style={styles.itinCard}>
-            <div style={{ ...styles.resultTitle, color: "#a78bfa", marginBottom: 24 }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#8b5cf6", display: "inline-block" }} />
-              Your Itinerary
-            </div>
+          <div className="tp-card">
+            <div className="tp-card-title"><span className="tp-dot" style={{ background: "var(--gold)", boxShadow: "0 0 0 4px rgba(232,180,100,0.16)" }} />Your Itinerary</div>
 
             {itinerary.map((day, idx) => (
-              <div key={idx} style={{ marginBottom: 28 }}>
-                <div style={styles.dayHeader}>
-                  <span style={styles.dayBadge}>Day {day.day_number}</span>
-                  <p style={styles.dayTheme}>{day.theme}</p>
+              <div key={idx} className="tp-day">
+                <div className="tp-day-header">
+                  <span className="tp-day-badge">Day {day.day_number}</span>
+                  <p className="tp-day-theme">{day.theme}</p>
                 </div>
 
                 {day.activities.map((act, i) => (
-                  <div key={i} style={styles.timelineWrap}>
-                    <div style={styles.timelineLeft}>
-                      <div style={styles.timelineDot} />
-                      {i < day.activities.length - 1 && <div style={styles.timelineLine} />}
+                  <div key={i} className="tp-timeline-row">
+                    <div className="tp-timeline-track">
+                      <span className="tp-plane">✈</span>
+                      {i < day.activities.length - 1 && <div className="tp-timeline-line" />}
                     </div>
-                    <div style={styles.actItem}>
+                    <div className="tp-activity">
                       <div style={{ flex: 1 }}>
-                        <div style={styles.actTime}>{act.time}</div>
-                        <p style={styles.actDesc}>{act.desc}</p>
+                        <div className="tp-activity-time">{act.time}</div>
+                        <p className="tp-activity-desc">{act.desc}</p>
                       </div>
                       {act.link && (
-                        <a href={act.link} target="_blank" rel="noreferrer" style={styles.bookLink}>
+                        <a href={act.link} target="_blank" rel="noreferrer" className="tp-booklink">
                           View / Book
                         </a>
                       )}
                     </div>
                   </div>
                 ))}
-
-                {idx < itinerary.length - 1 && <div style={styles.divider} />}
               </div>
             ))}
           </div>

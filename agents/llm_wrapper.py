@@ -5,7 +5,7 @@ from groq import Groq
 load_dotenv()
 
 class LLM:
-    def __init__(self, model='llama-3.3-70b-versatile'):
+    def __init__(self, model='qwen/qwen3-32b'):
         self.model = model
         api_key = os.getenv('GROQ_KEY')
         

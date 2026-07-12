@@ -12,6 +12,7 @@ def test_itinerary_node():
             "final_end_date": date(2026, 5, 12)
         }
     }
+    
 
     print("--- 🚀 Testing Itinerary Node with Groq ---")
     result = plan_itinerary(mock_state)
