@@ -57,6 +57,7 @@ def plan_itinerary(state):
     - Do not suggest the same major venue (like Wet'nJoy) on multiple days. 
     - Use Day 1 for {resolved['activities'][0] if resolved['activities'] else 'Primary Activity'}.
     - Use Day 2 for nature, sightseeing, or a different activity.
+    - Ensure the activites are distinct on each day and the itinerary includes all the days.
     - Ensure the 'theme' of each day is distinct.
 
     """
