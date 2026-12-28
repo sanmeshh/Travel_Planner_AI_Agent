@@ -1,30 +1,47 @@
-from datetime import date
-from itinerary_agent import plan_itinerary
+from agents.itinerary_agent import plan_itinerary
+
 def test_itinerary_node():
-    # Mocking the resolved state exactly as it comes from resolve_group
     mock_state = {
         "resolved": {
-            "final_location": "Lonavla",
-            "activities": ["Wet N Joy", "Tiger Point"],
+            "final_location": "south goa,Palolem,",
+            "activities": ["kayaking",'clubbing','dinner','breakfast'],
             "trip_type": "Adventure",
-            "final_budget": {"min_budget": 3000, "max_budget": 7000},
-            "final_start_date": date(2026, 5, 10),
-            "final_end_date": date(2026, 5, 12)
+            "final_budget": {
+                "min_budget": 15000,
+                "max_budget": 20000,
+            },
+            "final_start_date": "2026-11-6",
+            "final_end_date": "2026-11-10",
         }
     }
-    
 
-    print("--- 🚀 Testing Itinerary Node with Groq ---")
-    result = plan_itinerary(mock_state)
+    print("Testing itinerary node with Groq and Tavily...")
 
-    if result["itinerary"]:
-        print("✅ Success! Itinerary generated.")
-        for day in result["itinerary"]:
-            print(f"Day {day['day_number']}: {day['theme']}")
-            for act in day['activities']:
-                print(f"  - {act['time']}: {act['desc']} ({act['link']})")
-    else:
-        print("❌ Failed: Itinerary is empty.")
+    try:
+        result = plan_itinerary(mock_state)
+
+        itinerary = result.get("itinerary", [])
+
+        if not itinerary:
+            print("FAILED: Itinerary is empty.")
+            return
+
+        print("SUCCESS: Itinerary generated.")
+
+        for day in itinerary:
+            print(f"\nDay {day.get('day_number')}: {day.get('theme')}")
+
+            for activity in day.get("activities", []):
+                print(
+                    f"  - {activity.get('time')}: "
+                    f"{activity.get('desc')} "
+                    f"({activity.get('link')})"
+                )
+
+    except Exception as exc:
+        print(f"FAILED: {type(exc).__name__}: {exc}")
+        raise
+
 
 if __name__ == "__main__":
     test_itinerary_node()

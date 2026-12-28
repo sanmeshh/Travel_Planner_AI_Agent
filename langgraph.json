@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "travel_planner": "./graph/workflow.py:app" 
+  },
+  "env": ".env"
+}
+

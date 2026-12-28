@@ -3,13 +3,13 @@ from collections import Counter
 import math
 from schemas.preferences import (
     UserPreference,
-    BudgetRange)
+    BudgetRange
+    )
 from schemas.group_preferences import ResolvedGroupPreference
 from datetime import date,timedelta
 
 
 # Budget Resolution 
-
 def resolve_budget(preferences: List[UserPreference]) -> BudgetRange:
     mins, maxs = [], []
 
@@ -114,6 +114,11 @@ def resolve_dates(preferences: List[UserPreference]):
     
     starts = [p.startdate for p in preferences if p.startdate]
     ends = [p.enddate for p in preferences if p.enddate]
+
+    if not starts or not ends:
+        default_start = date.today() + timedelta(days=7)
+        default_end = default_start + timedelta(days=2)
+        return default_start, default_end, 3
 
 
 

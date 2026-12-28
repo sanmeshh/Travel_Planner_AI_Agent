@@ -96,7 +96,10 @@ def generate_explanation(
     activities = resolved_decision.get("activities", [])
 
     #Extract just the names if they are dictionaries
-    activity_names = [(a.get("name")).title() if isinstance(a, dict) else a for a in activities]
+    activity_names = [
+        (a.get("name")).title() if isinstance(a, dict) else str(a).title()
+        for a in activities
+    ]
 
     activities_section = ExplanationSection(
         title="Activity Selection",
@@ -105,7 +108,7 @@ def generate_explanation(
             if activity_names else "No activities selected."
         ),
         details=[
-            f"{act}: {votes.get('activities', {}).get(act, 0)} vote(s)"
+            f"{act}: {votes.get('activities', {}).get(act.lower(), 0)} vote(s)"
             for act in activity_names
         ] or None
     )

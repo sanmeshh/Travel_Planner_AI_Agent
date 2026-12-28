@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const API_BASE_URL = 'https://travel-planner-ai-agent-72ii.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export default function App() {
   const [sessionId, setSessionId] = useState("trip1");

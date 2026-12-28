@@ -9,3 +9,6 @@ class TripState(BaseModel):
     expected_users: Optional[int] = None  
     resolved: Optional[dict] = None
     itinerary:Optional[List[dict]]=None
+    
+    retry_count: int = 0
+    validation_error: Optional[str] = None

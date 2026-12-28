@@ -1,7 +1,7 @@
 # Group Travel Planner
 
 An intelligent group trip planning application that uses AI-powered conflict resolution to create collaborative itineraries. This project combines multiple user preferences into a unified trip plan using LangGraph, Groq LLM, and FastAPI.
-
+ChatGPT and Gemini are great single-player brainstormers, but they fail at multi-user planning because llms compromise unfairly on hard budgets and lack a shared state that facilitates a multi user planner.
 ## 🎯 Features
 
 - **Group Preference Collection**: Users submit their travel preferences including budget, location, activities, and dates

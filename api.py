@@ -93,31 +93,36 @@ def lock_group(session_id: str):
 
 #Mark Ready and Resolve
 
+
 @app.post("/ready")
 def mark_ready(session_id: str, user_id: str):
     if session_id not in sessions:
-        return {"status": "error", "message": "Session not found"}
+        return {
+            "status": "error",
+            "message": "Session not found",
+        }
 
     state = sessions[session_id]
 
+    # Return an existing result if the trip is already generated.
     if state.resolved is not None:
         return {
             "status": "final",
             "result": state.resolved,
-            "explanation": getattr(state, 'explanation', None),
-            "itinerary": state.itinerary
+            "explanation": getattr(state, "explanation", None),
+            "itinerary": state.itinerary,
         }
- 
+
     if user_id not in state.users:
         return {
             "status": "error",
-            "message": "User has not submitted preferences"
+            "message": "User has not submitted preferences",
         }
 
     if user_id not in state.ready_users:
         state.ready_users.append(user_id)
 
-    # --- ADD THIS SAFE AUTOMATIC LOCK FOR SINGLE USERS ---
+    # Automatically handle a single-user trip.
     if state.expected_users is None and len(state.users) == 1:
         state.expected_users = 1
 
@@ -128,36 +133,59 @@ def mark_ready(session_id: str, user_id: str):
         f"expected={state.expected_users}"
     )
 
-    # Resolve exactly once
+    # Generate the trip only when every expected user is ready.
     if (
         state.expected_users is not None
         and len(state.users) == state.expected_users
         and set(state.ready_users) == set(state.users)
-        and state.resolved is None
     ):
-        # Langgraph resolution
-        raw = agent.invoke(state.model_dump())
-        state = TripState(**raw)
-        sessions[session_id] = state
+        try:
+            raw = agent.invoke(state.model_dump())
+            updated_state = TripState(**raw)
 
-        # decision model 
-        final_decision = ResolvedGroupPreference(**state.resolved)
+            if not updated_state.resolved:
+                raise ValueError("Workflow returned no resolved preferences")
 
-        # Generate explanation (read-only)
-        explanation = generate_explanation(
-            resolved_decision=state.resolved,
-            votes=state.resolved.get("votes", {}),
-            excluded_preferences=state.resolved.get(
-                "excluded_preferences", {}
-            ),
-        )
+            if not updated_state.itinerary:
+                raise ValueError("Workflow returned an empty itinerary")
 
-        return {
-            "status": "final",
-            "result": final_decision,
-            "explanation": explanation,
-            'itinerary': state.itinerary
-        }
+            final_decision = ResolvedGroupPreference(
+                **updated_state.resolved
+            )
+
+            explanation = generate_explanation(
+                resolved_decision=updated_state.resolved,
+                votes=updated_state.resolved.get("votes", {}),
+                excluded_preferences=updated_state.resolved.get(
+                    "excluded_preferences", {}
+                ),
+            )
+
+            # Save the explanation if your TripState model supports it.
+            if hasattr(updated_state, "explanation"):
+                updated_state.explanation = (
+                    explanation.model_dump()
+                    if hasattr(explanation, "model_dump")
+                    else explanation
+                )
+
+            sessions[session_id] = updated_state
+
+            return {
+                "status": "final",
+                "result": final_decision,
+                "explanation": explanation,
+                "itinerary": updated_state.itinerary,
+            }
+
+        except Exception as exc:
+            print(
+                f"Trip generation failed for session {session_id}: {exc}"
+            )
+            return {
+                "status": "error",
+                "message": "Trip generation failed. Please try again.",
+            }
 
     return {
         "status": "waiting",

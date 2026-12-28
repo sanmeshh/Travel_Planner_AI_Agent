@@ -1,77 +1,179 @@
-from agents.llm_wrapper import llm
-from langchain_community.tools.tavily_search import TavilySearchResults
-from langchain_core.messages import HumanMessage
 import json
+import re
+from langchain_tavily import TavilySearch
+from agents.llm_wrapper import llm
 
+search_tool = TavilySearch(max_results=5, topic="general")
 
-search_tool=TavilySearchResults(k=3)
+def parse_itinerary_response(raw):
+    """Parse and validate the LLM's itinerary JSON."""
+    if hasattr(raw, "content"):
+        raw = raw.content
+
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError(f"LLM returned an empty or invalid response: {raw!r}")
+
+    text = raw.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*```$", "", text)
+
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        print(
+            f"Invalid itinerary JSON: {exc}; "
+            f"response_length={len(text)}; "
+            f"response_start={text[:250]!r}"
+        )
+        raise ValueError("LLM returned malformed itinerary JSON") from exc
+
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object for the itinerary")
+
+    days = data.get("days")
+    if not isinstance(days, list) or not days:
+        raise ValueError("Itinerary JSON has no non-empty 'days' list")
+
+    for index, day in enumerate(days):
+        if not isinstance(day, dict):
+            raise ValueError(f"Day {index + 1} must be an object")
+
+        activities = day.get("activities")
+        if not isinstance(activities, list):
+            raise ValueError(f"Day {index + 1} has no valid activities list")
+
+        for activity in activities:
+            if not isinstance(activity, dict):
+                raise ValueError(f"Day {index + 1} contains an invalid activity")
+
+    return days
 
 
 def plan_itinerary(state):
-    state_dict = state.model_dump()
-    resolved = state_dict.get('resolved')
+    if hasattr(state, "model_dump"):
+        state = state.model_dump()
 
-    query=f"top-rated venues and booking links for {resolved['activities']} in {resolved['final_location']} for a {resolved['trip_type']}"
-    search_results=search_tool.invoke(query)
+    resolved = state.get("resolved")
+    if not isinstance(resolved, dict):
+        raise ValueError("Cannot plan itinerary: resolved group preferences are missing")
+
+    required = [
+        "final_location",
+        "trip_type",
+        "final_start_date",
+        "final_end_date",
+        "final_budget",
+    ]
+    missing = [key for key in required if not resolved.get(key)]
+    if missing:
+        raise ValueError(f"Missing resolved trip fields: {', '.join(missing)}")
+
+    activities = resolved.get("activities") or []
+    activities_str = ", ".join(activities) if activities else "sightseeing and local attractions"
+    trip_type = (
+        resolved["trip_type"]
+        if resolved["trip_type"].lower() != "not specified"
+        else ""
+    )
+
+    #reuse cached/previous tavily results if this attempt is a retry
+    search_results = state.get("search_results")
+
+    if not search_results:
+        query = (
+            f"Top-rated venues and attractions for {activities_str} "
+            f"in {resolved['final_location']} {trip_type} "
+            "with official websites or booking links"
+        ).strip()
+
+        try:
+            raw_search = search_tool.invoke({"query": query})
+            search_results = (
+                raw_search.get("results", [])
+                if isinstance(raw_search, dict)
+                else raw_search
+            )
+        except Exception as exc:
+            print(f"Tavily search failed: {type(exc).__name__}: {exc}")
+            raise RuntimeError("Unable to retrieve travel search results") from exc
+
+        if not search_results:
+            raise ValueError("Travel search returned no results; cannot verify venue links")
+
     sys_prompt = """
-      You are a highly detailed Travel Concierge. You must plan the trip based on the provided search results.
+You are a travel itinerary planner.
 
-      ### CRITICAL RULES:
-      1. NO DUPLICATE LINKS: Every activity MUST have a unique, relevant URL found in the search results.
-      2. GOOGLE MAPS: If a specific booking link isn't available, provide a Google Maps 'Place' link.
-      3. LOGISTICS: Include 30-60 mins of 'Buffer/Travel Time' between distant locations.
-      4. SPECIFICITY: Name actual top-rated venues (e.g., 'Sunny Da Dhaba') instead of generic descriptions.
+Return ONLY valid JSON, with no Markdown fences or extra commentary.
+Use exactly this structure:
+{
+  "days": [
+    {
+      "day_number": 1,
+      "theme": "A distinct daily theme",
+      "activities": [
+        {
+          "time": "10:00 AM",
+          "desc": "Specific activity and venue",
+          "link": "https://example.com"
+        }
+      ]
+    }
+  ]
+}
 
-      ### OUTPUT FORMAT:
-      You MUST return a JSON object in this EXACT format. Do not include any text before or after the JSON.
-      {
-        "days": [
-          {
-            "day_number": 1,
-            "theme": "Adventure & Water Sports",
-            "activities": [
-              {
-                "time": "10:00 AM",
-                "desc": "Detailed description of the activity including specific venue name",
-                
-                "link": "https://specific-link-to-venue.com"
-              }
-            ]
-          }
-        ]
-      }
-      Note: Ensure you use 'day_number' as the key, not 'day'.
-      Strict Token Termination: "Ensure every JSON string is closed correctly. Do not merge day titles into activity links."
-      """
-    
+Rules:
+-Make the itinerary practically achievable within the Group budget
+- Strictly obey ALL inclusion and exclusion constraints in Preferred activities 
+* Essential logistics (arrival/departure transit, hotel check-in/stay, meals, and rest) are always allowed.
+* When a user specifies a strict scope like "water park only" or "no trekking", NEVER add unrelated sightseeing detours (such as viewpoints, forts, or hikes)—keep non-transit slots
+ focused strictly on the requested activity, water-park/resort facilities, or relaxing at the hotel.
+- Never invent URLs or claim a link was verified if it was not.
+- Prefer official venue websites or booking pages.
+- Use a Google Maps search link (with unique place query parameters) if no reliable venue link is available.
+- Every single activity across all days MUST have a unique URL.
+- Give each day a distinct theme and avoid repeating major venues (unless the user explicitly requested a single-venue or "only" activity).
+- Include reasonable travel and rest buffers.
+- Follow the supplied dates and budget.
+- Do not claim prices or availability are confirmed unless the evidence supports that claim.
+- Ensure all JSON strings and brackets are correctly closed.
+"""
+
+
     user_prompt = f"""
-    Search Results: {search_results}
-    Plan a trip from {resolved['final_start_date']} to {resolved['final_end_date']}.
-    Location: {resolved['final_location']}
-    Vibe: {resolved['trip_type']}
-    Budget: {resolved['final_budget']}
+Trip start: {resolved['final_start_date']}
+Trip end: {resolved['final_end_date']}
+Destination: {resolved['final_location']}
+Trip style: {resolved['trip_type']}
+Group budget: {resolved['final_budget']}
+Preferred activities: {activities}
 
 
+Travel search results:
+{json.dumps(search_results, ensure_ascii=False, default=str)}
 
-    DIVERSITY RULE: 
-    - Do not suggest the same major venue (like Wet'nJoy) on multiple days. 
-    - Use Day 1 for {resolved['activities'][0] if resolved['activities'] else 'Primary Activity'}.
-    - Use Day 2 for nature, sightseeing, or a different activity.
-    - the entire budget is divided into the number of users
-    - Ensure the activites are distinct on each day and the itinerary includes all the days.
-    - Ensure the 'theme' of each day is distinct.
-
-    """
-    response_content = llm.invoke(sys_prompt, user_prompt)
-
-    try:
-      
-        data = json.loads(response_content)
-        return {"itinerary": data.get("days", [])}
-    except Exception as e:
-        print(f"Failed to parse itinerary: {e}")
-        return {"itinerary": []}
+Total days required: {resolved['total_days']}
+(You MUST generate exact objects for day_number 1 through remaning {resolved['total_days']}).
 
 
+Create an itinerary covering the full trip duration using ONLY activities that strictly
+comply with Preferred activities and any negative exclusions,keeping in mind of the preferences and constraints.
+"""
 
-    
+    #inject the validation feedback from validate_itinerary() in the retry loop
+    #either no days in the itinerary or the search didnt give proper unique venues/ urls
+    validation_error = state.get("validation_error")
+    if validation_error:
+        user_prompt += (
+            f"\nIMPORTANT FIX REQUIRED FROM PREVIOUS ATTEMPT: {validation_error}\n"
+            "Fix this issue and ensure every activity URL is strictly unique."
+        )
+
+    response = llm.invoke(sys_prompt, user_prompt)
+    days = parse_itinerary_response(response)
+
+    print(f"Itinerary generated: {len(days)} days")
+
+    return {
+        "itinerary": days,
+        "search_results": search_results,
+    }
